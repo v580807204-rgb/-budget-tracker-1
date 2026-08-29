@@ -40,9 +40,12 @@
   #incomeCard .s-amount{color:var(--sage);}
 
   #addRow{display:flex;gap:12px;}
-  .add-btn{flex:1;border:none;border-radius:14px;padding:14px 8px;font-size:14.5px;font-weight:700;
-    font-family:inherit;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;}
+  .add-btn{flex:1;min-width:0;border:none;outline:none;border-radius:14px;padding:14px 8px;
+    font-size:14.5px;font-weight:700;font-family:inherit;color:#fff;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+    -webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;}
   .add-btn:active{transform:scale(.97);}
+  .add-btn:focus{outline:none;}
   #addExpenseBtn{background:linear-gradient(160deg,var(--brick),#8f3c2e);}
   #addIncomeBtn{background:linear-gradient(160deg,var(--sage),#3f6b3b);}
 
@@ -67,9 +70,10 @@
   .li-amount{font-weight:800;font-size:15px;white-space:nowrap;}
   #expenseListScreen .li-amount{color:var(--brick);}
   #incomeListScreen .li-amount{color:var(--sage);}
-  .li-actions{display:flex;gap:6px;}
-  .icon-btn{background:none;border:1px solid var(--line);border-radius:8px;width:32px;height:32px;
-    font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .li-actions{display:flex;gap:6px;flex-direction:column;}
+  .icon-btn{background:none;border:1px solid var(--line);border-radius:8px;padding:5px 10px;
+    font-size:12.5px;font-weight:600;font-family:inherit;color:var(--ink-soft);cursor:pointer;
+    white-space:nowrap;display:flex;align-items:center;justify-content:center;}
   .icon-btn.danger{color:var(--brick);border-color:var(--brick-soft);}
 
   .field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;text-align:right;}
@@ -86,8 +90,8 @@
   .tithe-row{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin:4px 0 16px;font-size:13.5px;color:var(--ink-soft);}
   .tithe-row input{width:auto;}
   .error-msg{color:var(--brick);font-size:13px;min-height:16px;margin-bottom:6px;text-align:right;}
-  #saveBtn{width:100%;background:var(--gold-deep);color:#fff;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:6px;}
-  #saveBtn:active{transform:scale(.98);}
+  #saveBtn, #saveIncomeBtn{width:100%;background:var(--gold-deep);color:#fff;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:6px;}
+  #saveBtn:active, #saveIncomeBtn:active{transform:scale(.98);}
 
   #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
     background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;
@@ -102,9 +106,9 @@
   <!-- ===== Home dashboard ===== -->
   <div id="homeScreen">
     <div id="monthNav">
-      <button type="button" id="prevMonthBtn">›</button>
+      <button type="button" id="prevMonthBtn">‹</button>
       <div id="monthLabel">—</div>
-      <button type="button" id="nextMonthBtn">‹</button>
+      <button type="button" id="nextMonthBtn">›</button>
     </div>
 
     <div id="summaryRow">
@@ -361,6 +365,10 @@ function updateStatusBar(){
 }
 window.addEventListener("online", updateStatusBar);
 window.addEventListener("offline", updateStatusBar);
+// If sign-in failed earlier because there was no reception, retry automatically the moment the
+// connection comes back, so saves made while offline (and cached locally by Firestore) can
+// finally sync instead of staying stuck behind a one-time failed sign-in attempt.
+window.addEventListener("online", ()=>{ if(authFailed) ensureSignedIn(); });
 updateStatusBar();
 
 function startHouseholdListener(){
@@ -456,7 +464,18 @@ function closeList(type){
 function renderList(type){
   const key = monthKey(selectedMonth);
   const source = type==="expense" ? allExpenses : allIncomes;
-  const items = source.filter(i=>itemMonthKey(i.date)===key).sort((a,b)=>(b.ts||0)-(a.ts||0));
+  // Sort newest-first. Prefer the real timestamp when present; for items that don't have one
+  // (e.g. added from elsewhere without a ts field), fall back to their position in the stored
+  // array — later position means it was added more recently — so they still land at the top.
+  const items = source
+    .map((it, idx)=>({ it, idx }))
+    .filter(({it})=>itemMonthKey(it.date)===key)
+    .sort((a,b)=>{
+      const tsA = a.it.ts || 0, tsB = b.it.ts || 0;
+      if(tsA !== tsB) return tsB - tsA;
+      return b.idx - a.idx;
+    })
+    .map(({it})=>it);
   const body = document.getElementById(type+"ListBody");
 
   if(!items.length){
@@ -470,8 +489,8 @@ function renderList(type){
     return `
       <div class="list-item" data-id="${it.id}">
         <div class="li-actions">
-          <button type="button" class="icon-btn" data-edit="${it.id}" data-type="${type}" title="עריכה">✎</button>
-          <button type="button" class="icon-btn danger" data-delete="${it.id}" data-type="${type}" title="מחיקה">🗑</button>
+          <button type="button" class="icon-btn" data-edit="${it.id}" data-type="${type}" title="עריכה">ערוך</button>
+          <button type="button" class="icon-btn danger" data-delete="${it.id}" data-type="${type}" title="מחיקה">מחק</button>
         </div>
         <div class="li-main">
           <div class="li-name">${escapeHtml(name||"")}</div>
