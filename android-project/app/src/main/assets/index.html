@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>יומן הוצאות והכנסות</title>
+<style>
+  :root{
+    --ink:#2b2620; --ink-soft:#77705f; --paper:#faf6ee; --card:#fffdf9;
+    --line:#e7dfcf; --gold:#c9a24b; --gold-deep:#a5812f; --gold-soft:#f3e6c4;
+    --sage:#5f8a5a; --sage-soft:#e9f2e6; --brick:#b3503f; --brick-soft:#f6e2dd;
+    --shadow:0 2px 10px rgba(60,45,10,.08); --shadow-lg:0 10px 30px rgba(60,45,10,.16);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;background:var(--paper);color:var(--ink);
+    font-family:'Segoe UI','Assistant',Arial,sans-serif;}
+  body{display:flex;flex-direction:column;min-height:100vh;}
+
+  #statusBar{font-size:12.5px;text-align:center;padding:6px 10px;color:var(--ink-soft);
+    background:var(--card);border-bottom:1px solid var(--line);}
+  #statusBar.offline{background:var(--brick-soft);color:var(--brick);font-weight:600;}
+  #statusBar.online{background:#eaf3e9;color:var(--sage);font-weight:600;}
+
+  /* ===== Home dashboard ===== */
+  #homeScreen{flex:1;display:flex;flex-direction:column;padding:14px 16px 24px;gap:16px;}
+
+  #monthNav{display:flex;align-items:center;justify-content:space-between;padding:6px 4px;}
+  #monthNav button{background:var(--card);border:1px solid var(--line);border-radius:50%;
+    width:40px;height:40px;font-size:18px;color:var(--ink);cursor:pointer;}
+  #monthNav button:active{transform:scale(.94);}
+  #monthLabel{font-size:18px;font-weight:700;color:var(--ink);}
+
+  #summaryRow{display:flex;gap:12px;}
+  .summary-card{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:16px 14px;box-shadow:var(--shadow);cursor:pointer;text-align:center;}
+  .summary-card:active{transform:scale(.98);}
+  .summary-card .s-label{font-size:13px;color:var(--ink-soft);font-weight:600;margin-bottom:6px;}
+  .summary-card .s-amount{font-size:22px;font-weight:800;}
+  #expenseCard .s-amount{color:var(--brick);}
+  #incomeCard .s-amount{color:var(--sage);}
+
+  #addRow{display:flex;gap:12px;}
+  .add-btn{flex:1;border:none;border-radius:14px;padding:14px 8px;font-size:14.5px;font-weight:700;
+    font-family:inherit;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;}
+  .add-btn:active{transform:scale(.97);}
+  #addExpenseBtn{background:linear-gradient(160deg,var(--brick),#8f3c2e);}
+  #addIncomeBtn{background:linear-gradient(160deg,var(--sage),#3f6b3b);}
+
+  #emptyHint{text-align:center;color:var(--ink-soft);font-size:13px;margin-top:6px;line-height:1.6;}
+
+  /* ===== Full-screen list & form screens ===== */
+  .fullscreen{position:fixed;inset:0;background:var(--paper);z-index:20;display:none;
+    flex-direction:column;}
+  .fullscreen.open{display:flex;}
+  .screen-header{display:flex;align-items:center;gap:10px;padding:14px 16px;
+    border-bottom:1px solid var(--line);background:var(--card);}
+  .screen-header h2{flex:1;margin:0;font-size:17px;text-align:center;}
+  .backBtn{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 12px;
+    font-size:14px;color:var(--ink-soft);font-family:inherit;cursor:pointer;}
+  .screen-body{flex:1;overflow-y:auto;padding:14px 16px 24px;}
+
+  .list-item{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .li-main{flex:1;text-align:right;}
+  .li-name{font-weight:700;font-size:14.5px;}
+  .li-sub{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+  .li-amount{font-weight:800;font-size:15px;white-space:nowrap;}
+  #expenseListScreen .li-amount{color:var(--brick);}
+  #incomeListScreen .li-amount{color:var(--sage);}
+  .li-actions{display:flex;gap:6px;}
+  .icon-btn{background:none;border:1px solid var(--line);border-radius:8px;width:32px;height:32px;
+    font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .icon-btn.danger{color:var(--brick);border-color:var(--brick-soft);}
+
+  .field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;text-align:right;}
+  .field label{font-size:13px;color:var(--ink-soft);font-weight:600;}
+  .field input, .field select, .field textarea{
+    font-family:inherit;font-size:15.5px;padding:10px 12px;border:1px solid var(--line);
+    border-radius:10px;background:#fff;color:var(--ink);text-align:right;width:100%;}
+  .field input:focus, .field select:focus, .field textarea:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold);}
+  .field textarea{resize:none;min-height:56px;}
+  #newCatRow{display:none;margin-top:6px;gap:8px;}
+  #newCatRow.open{display:flex;}
+  #newIncomeCatRow{display:none;margin-top:6px;gap:8px;}
+  #newIncomeCatRow.open{display:flex;}
+  .tithe-row{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin:4px 0 16px;font-size:13.5px;color:var(--ink-soft);}
+  .tithe-row input{width:auto;}
+  .error-msg{color:var(--brick);font-size:13px;min-height:16px;margin-bottom:6px;text-align:right;}
+  #saveBtn{width:100%;background:var(--gold-deep);color:#fff;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:6px;}
+  #saveBtn:active{transform:scale(.98);}
+
+  #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;
+    box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;z-index:30;max-width:88vw;text-align:center;}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+  <div id="statusBar">בודק חיבור...</div>
+
+  <!-- ===== Home dashboard ===== -->
+  <div id="homeScreen">
+    <div id="monthNav">
+      <button type="button" id="prevMonthBtn">›</button>
+      <div id="monthLabel">—</div>
+      <button type="button" id="nextMonthBtn">‹</button>
+    </div>
+
+    <div id="summaryRow">
+      <div class="summary-card" id="expenseCard">
+        <div class="s-label">הוצאות החודש</div>
+        <div class="s-amount" id="expenseTotal">₪0</div>
+      </div>
+      <div class="summary-card" id="incomeCard">
+        <div class="s-label">הכנסות החודש</div>
+        <div class="s-amount" id="incomeTotal">₪0</div>
+      </div>
+    </div>
+
+    <div id="addRow">
+      <button type="button" class="add-btn" id="addExpenseBtn">+ הוספת הוצאה</button>
+      <button type="button" class="add-btn" id="addIncomeBtn">+ הוספת הכנסה</button>
+    </div>
+
+    <div id="emptyHint">לחיצה על "הוצאות" או "הכנסות" מציגה את כל הפריטים של החודש, עם אפשרות עריכה ומחיקה.</div>
+  </div>
+
+  <!-- ===== Expense list (full screen) ===== -->
+  <div class="fullscreen" id="expenseListScreen">
+    <div class="screen-header">
+      <button type="button" class="backBtn" data-close-list>סגירה</button>
+      <h2>הוצאות — <span id="expenseListMonth"></span></h2>
+      <span style="width:60px"></span>
+    </div>
+    <div class="screen-body" id="expenseListBody"></div>
+  </div>
+
+  <!-- ===== Income list (full screen) ===== -->
+  <div class="fullscreen" id="incomeListScreen">
+    <div class="screen-header">
+      <button type="button" class="backBtn" data-close-list>סגירה</button>
+      <h2>הכנסות — <span id="incomeListMonth"></span></h2>
+      <span style="width:60px"></span>
+    </div>
+    <div class="screen-body" id="incomeListBody"></div>
+  </div>
+
+  <!-- ===== Expense add/edit form (full screen) ===== -->
+  <div class="fullscreen" id="expenseFormScreen">
+    <div class="screen-header">
+      <button type="button" class="backBtn" data-close-form="expense">סגירה</button>
+      <h2 id="expenseFormTitle">הוספת הוצאה</h2>
+      <span style="width:60px"></span>
+    </div>
+    <div class="screen-body">
+      <form id="expenseForm">
+        <div class="field">
+          <label for="storeInput">חנות / עסק</label>
+          <input type="text" id="storeInput" placeholder="למשל: שופרסל" required autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="amountInput">סכום (₪)</label>
+          <input type="number" id="amountInput" placeholder="0" min="0.01" step="0.01" required inputmode="decimal">
+        </div>
+        <div class="field">
+          <label for="dateInput">תאריך</label>
+          <input type="date" id="dateInput">
+        </div>
+        <div class="field">
+          <label for="categorySelect">קטגוריה</label>
+          <select id="categorySelect"></select>
+          <div id="newCatRow">
+            <input type="text" id="newCatInput" placeholder="שם קטגוריה חדשה">
+          </div>
+        </div>
+        <div class="field">
+          <label for="paymentSelect">צורת תשלום</label>
+          <select id="paymentSelect">
+            <option value="מזומן">מזומן</option>
+            <option value="דירקט">דירקט</option>
+            <option value="אשראי" selected>אשראי</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="noteInput">הערה (רשות)</label>
+          <textarea id="noteInput" placeholder="למשל: מתנה ליום הולדת"></textarea>
+        </div>
+        <div class="tithe-row">
+          <input type="checkbox" id="titheCheckbox">
+          <label for="titheCheckbox">הוצאה זו היא מעשר שנתתי</label>
+        </div>
+        <div class="error-msg" id="expenseFormError"></div>
+        <button type="submit" id="saveBtn">שמירת הוצאה</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Income add/edit form (full screen) ===== -->
+  <div class="fullscreen" id="incomeFormScreen">
+    <div class="screen-header">
+      <button type="button" class="backBtn" data-close-form="income">סגירה</button>
+      <h2 id="incomeFormTitle">הוספת הכנסה</h2>
+      <span style="width:60px"></span>
+    </div>
+    <div class="screen-body">
+      <form id="incomeForm">
+        <div class="field">
+          <label for="incomeSourceInput">מקור ההכנסה</label>
+          <input type="text" id="incomeSourceInput" placeholder="למשל: משכורת" required autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="incomeAmountInput">סכום (₪)</label>
+          <input type="number" id="incomeAmountInput" placeholder="0" min="0.01" step="0.01" required inputmode="decimal">
+        </div>
+        <div class="field">
+          <label for="incomeDateInput">תאריך</label>
+          <input type="date" id="incomeDateInput">
+        </div>
+        <div class="field">
+          <label for="incomeCategorySelect">סוג הכנסה</label>
+          <select id="incomeCategorySelect"></select>
+          <div id="newIncomeCatRow">
+            <input type="text" id="newIncomeCatInput" placeholder="שם סוג הכנסה חדש">
+          </div>
+        </div>
+        <div class="field">
+          <label for="incomePaymentSelect">אמצעי תשלום</label>
+          <select id="incomePaymentSelect">
+            <option value="מזומן">מזומן</option>
+            <option value="דירקט">דירקט</option>
+            <option value="אשראי">אשראי</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="incomeNoteInput">הערה (רשות)</label>
+          <textarea id="incomeNoteInput" placeholder="פרטים נוספים"></textarea>
+        </div>
+        <div class="tithe-row">
+          <input type="checkbox" id="titheExemptCheckbox">
+          <label for="titheExemptCheckbox">הכנסה זו פטורה ממעשר</label>
+        </div>
+        <div class="error-msg" id="incomeFormError"></div>
+        <button type="submit" id="saveIncomeBtn">שמירת הכנסה</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+<script>
+/* ===== Same Firebase project the website writes to ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyA4Hq8NfveETyyAQbLAjAvhbdPMMMTnxHk",
+  authDomain: "yoman-hotzaot.firebaseapp.com",
+  projectId: "yoman-hotzaot",
+  storageBucket: "yoman-hotzaot.firebasestorage.app",
+  messagingSenderId: "414100562330",
+  appId: "1:414100562330:web:f334a1b1436142bf755a23"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+// Built-in offline queue: writes made with no network are stored on the device automatically
+// and sent to the server the moment the connection comes back — no custom queueing code needed.
+db.enablePersistence({ synchronizeTabs:true }).catch(err=>{
+  console.warn("Firestore persistence not enabled:", err.code);
+});
+const householdDocRef = db.collection("households").doc("shared");
+
+/* ===== App-only sign-in =====
+   The Firestore rules require request.auth.token.email to be in the whitelist.
+   Google Sign-In doesn't work inside a WebView, so this app signs in silently,
+   in the background, with a dedicated Email/Password account created just for
+   the app. The user never sees a login screen. */
+const APP_ACCOUNT_EMAIL = "app-device@yoman-hotzaot.app";
+const APP_ACCOUNT_PASSWORD = "WL6IZvu1^kh4r8b3iS0*";
+
+let authReady = false;
+let authFailed = false;
+
+function ensureSignedIn(){
+  return firebase.auth().signInWithEmailAndPassword(APP_ACCOUNT_EMAIL, APP_ACCOUNT_PASSWORD)
+    .then(()=>{ authReady = true; authFailed = false; updateStatusBar(); })
+    .catch(err=>{
+      authFailed = true;
+      updateStatusBar();
+      console.error("שגיאת התחברות לאפליקציה", err);
+    });
+}
+let householdListenerStarted = false;
+firebase.auth().onAuthStateChanged(user=>{
+  if(user){
+    authReady = true; authFailed = false; updateStatusBar();
+    startHouseholdListener();
+  } else {
+    ensureSignedIn();
+  }
+});
+
+const DEFAULT_CATEGORIES = ["מזון","תחבורה","דיור וחשבונות","בילויים ופנאי","בריאות","ביגוד","חינוך","ביטוח","עירייה וממשלה","העברות","דמי כרטיס","אחר"];
+const DEFAULT_INCOME_CATEGORIES = ["משכורת","מלגה","מענק","מתנה","החזר כספי","אחר"];
+const NEW_CAT_VALUE = "__new__";
+
+let categories = JSON.parse(localStorage.getItem("cachedCategories") || "null") || [...DEFAULT_CATEGORIES];
+let incomeCategories = JSON.parse(localStorage.getItem("cachedIncomeCategories") || "null") || [...DEFAULT_INCOME_CATEGORIES];
+let allExpenses = [];
+let allIncomes = [];
+
+/* ---- Month state ---- */
+let selectedMonth = new Date(); selectedMonth.setDate(1); selectedMonth.setHours(0,0,0,0);
+const MONTH_NAMES = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+
+function monthKey(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
+function itemMonthKey(dateStr){ return (dateStr||"").slice(0,7); } // "YYYY-MM-DD" -> "YYYY-MM"
+function monthLabel(d){ return MONTH_NAMES[d.getMonth()]+" "+d.getFullYear(); }
+
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function genId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=> t.classList.remove("show"), 2600);
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+/* ---- Connection status bar ----
+   navigator.onLine only tells us the device has *some* network interface up — it says nothing
+   about whether our data is actually reaching the cloud. So the real signal comes from Firestore
+   itself: each snapshot tells us whether its data came from a live server round-trip
+   (metadata.fromCache === false) or from local cache. We only trust "online" once Firestore has
+   actually proven it can talk to the server. */
+let cloudReachable = null; // null = still checking
+function updateStatusBar(){
+  const bar = document.getElementById("statusBar");
+  if(authFailed){
+    bar.textContent = "לא ניתן להתחבר לחשבון האפליקציה — יש לבדוק את פרטי ההתחברות בהגדרות";
+    bar.className = "offline";
+  } else if(!navigator.onLine){
+    bar.textContent = "אין חיבור כרגע — השינויים יישמרו במכשיר ויישלחו כשהחיבור יחזור";
+    bar.className = "offline";
+  } else if(cloudReachable === false){
+    bar.textContent = "יש חיבור לרשת אך אין קשר לענן כרגע — השינויים יישמרו במכשיר";
+    bar.className = "offline";
+  } else if(cloudReachable === true){
+    bar.textContent = "מחובר לענן — הנתונים מסונכרנים";
+    bar.className = "online";
+  } else {
+    bar.textContent = "בודק חיבור לענן...";
+    bar.className = "";
+  }
+}
+window.addEventListener("online", updateStatusBar);
+window.addEventListener("offline", updateStatusBar);
+updateStatusBar();
+
+function startHouseholdListener(){
+  if(householdListenerStarted) return; // avoid double-subscribing if auth state fires twice
+  householdListenerStarted = true;
+  householdDocRef.onSnapshot({ includeMetadataChanges:true }, snap=>{
+    cloudReachable = !snap.metadata.fromCache;
+    updateStatusBar();
+    const d = snap.exists ? snap.data() : {};
+    if(Array.isArray(d.categories) && d.categories.length){
+      categories = d.categories;
+      localStorage.setItem("cachedCategories", JSON.stringify(categories));
+    }
+    allExpenses = Array.isArray(d.expenses) ? d.expenses : [];
+    allIncomes = Array.isArray(d.incomes) ? d.incomes : [];
+    // The website uses free-text categories for income (no fixed list on its side), so we grow our
+    // dropdown with any category values we've actually seen, in addition to the small default set.
+    const seenIncomeCats = [...new Set(allIncomes.map(i=>i.category).filter(Boolean))];
+    seenIncomeCats.forEach(c=>{ if(!incomeCategories.includes(c)) incomeCategories.push(c); });
+    localStorage.setItem("cachedIncomeCategories", JSON.stringify(incomeCategories));
+    renderCategorySelect();
+    renderIncomeCategorySelect();
+    renderDashboard();
+    if(document.getElementById("expenseListScreen").classList.contains("open")) renderList("expense");
+    if(document.getElementById("incomeListScreen").classList.contains("open")) renderList("income");
+  }, ()=>{
+    cloudReachable = false;
+    updateStatusBar();
+  });
+}
+
+/* ---- Category dropdown (expenses only — income uses a fixed small list) ---- */
+function renderCategorySelect(){
+  const sel = document.getElementById("categorySelect");
+  const prev = sel.value;
+  sel.innerHTML = categories.map(c=>`<option value="${c}">${c}</option>`).join("") +
+    `<option value="${NEW_CAT_VALUE}">קטגוריה חדשה...</option>`;
+  if(categories.includes(prev)) sel.value = prev;
+}
+document.getElementById("categorySelect").addEventListener("change", (e)=>{
+  const row = document.getElementById("newCatRow");
+  row.classList.toggle("open", e.target.value === NEW_CAT_VALUE);
+});
+renderCategorySelect();
+
+function renderIncomeCategorySelect(){
+  const sel = document.getElementById("incomeCategorySelect");
+  const prev = sel.value;
+  sel.innerHTML = incomeCategories.map(c=>`<option value="${c}">${c}</option>`).join("") +
+    `<option value="${NEW_CAT_VALUE}">סוג חדש...</option>`;
+  if(incomeCategories.includes(prev)) sel.value = prev;
+}
+document.getElementById("incomeCategorySelect").addEventListener("change", (e)=>{
+  const row = document.getElementById("newIncomeCatRow");
+  row.classList.toggle("open", e.target.value === NEW_CAT_VALUE);
+});
+renderIncomeCategorySelect();
+
+/* ===== Dashboard rendering ===== */
+function renderDashboard(){
+  document.getElementById("monthLabel").textContent = monthLabel(selectedMonth);
+  const key = monthKey(selectedMonth);
+
+  const monthExpenses = allExpenses.filter(e=>itemMonthKey(e.date)===key);
+  const monthIncomes = allIncomes.filter(i=>itemMonthKey(i.date)===key);
+
+  const expenseSum = monthExpenses.reduce((s,e)=>s+(Number(e.amount)||0), 0);
+  const incomeSum = monthIncomes.reduce((s,i)=>s+(Number(i.amount)||0), 0);
+
+  document.getElementById("expenseTotal").textContent = "₪"+expenseSum.toLocaleString();
+  document.getElementById("incomeTotal").textContent = "₪"+incomeSum.toLocaleString();
+}
+
+document.getElementById("prevMonthBtn").addEventListener("click", ()=>{
+  selectedMonth.setMonth(selectedMonth.getMonth()-1);
+  renderDashboard();
+});
+document.getElementById("nextMonthBtn").addEventListener("click", ()=>{
+  selectedMonth.setMonth(selectedMonth.getMonth()+1);
+  renderDashboard();
+});
+
+/* ===== List screens ===== */
+function openList(type){
+  const key = monthKey(selectedMonth);
+  document.getElementById(type+"ListMonth").textContent = monthLabel(selectedMonth);
+  document.getElementById(type+"ListScreen").classList.add("open");
+  renderList(type);
+}
+function closeList(type){
+  document.getElementById(type+"ListScreen").classList.remove("open");
+}
+function renderList(type){
+  const key = monthKey(selectedMonth);
+  const source = type==="expense" ? allExpenses : allIncomes;
+  const items = source.filter(i=>itemMonthKey(i.date)===key).sort((a,b)=>(b.ts||0)-(a.ts||0));
+  const body = document.getElementById(type+"ListBody");
+
+  if(!items.length){
+    body.innerHTML = `<div id="emptyHint">אין ${type==="expense"?"הוצאות":"הכנסות"} רשומות לחודש זה.</div>`;
+    return;
+  }
+
+  body.innerHTML = items.map(it=>{
+    const name = type==="expense" ? it.store : it.source;
+    const sub = type==="expense" ? [it.category, it.date].filter(Boolean).join(" · ") : [it.category, it.date].filter(Boolean).join(" · ");
+    return `
+      <div class="list-item" data-id="${it.id}">
+        <div class="li-actions">
+          <button type="button" class="icon-btn" data-edit="${it.id}" data-type="${type}" title="עריכה">✎</button>
+          <button type="button" class="icon-btn danger" data-delete="${it.id}" data-type="${type}" title="מחיקה">🗑</button>
+        </div>
+        <div class="li-main">
+          <div class="li-name">${escapeHtml(name||"")}</div>
+          <div class="li-sub">${escapeHtml(sub)}</div>
+        </div>
+        <div class="li-amount">₪${(Number(it.amount)||0).toLocaleString()}</div>
+      </div>`;
+  }).join("");
+}
+
+document.getElementById("expenseCard").addEventListener("click", ()=>openList("expense"));
+document.getElementById("incomeCard").addEventListener("click", ()=>openList("income"));
+document.querySelectorAll("[data-close-list]").forEach(btn=>{
+  btn.addEventListener("click", (e)=>{
+    const screen = e.target.closest(".fullscreen");
+    screen.classList.remove("open");
+  });
+});
+
+/* Delegate edit/delete clicks inside either list body */
+document.body.addEventListener("click", (e)=>{
+  const editId = e.target.getAttribute && e.target.getAttribute("data-edit");
+  const delId = e.target.getAttribute && e.target.getAttribute("data-delete");
+  if(editId){
+    const type = e.target.getAttribute("data-type");
+    openForm(type, editId);
+  } else if(delId){
+    const type = e.target.getAttribute("data-type");
+    if(confirm("למחוק פריט זה?")) deleteItem(type, delId);
+  }
+});
+
+/* ===== Firestore read-modify-write helpers (needed for edit/delete — arrayUnion can only add) ===== */
+function updateItem(type, id, newFields){
+  const field = type==="expense" ? "expenses" : "incomes";
+  return db.runTransaction(tx=>{
+    return tx.get(householdDocRef).then(doc=>{
+      const data = doc.exists ? doc.data() : {};
+      const list = Array.isArray(data[field]) ? data[field] : [];
+      const idx = list.findIndex(i=>i.id===id);
+      if(idx === -1) throw new Error("item-not-found");
+      const updated = [...list];
+      updated[idx] = { ...updated[idx], ...newFields };
+      tx.set(householdDocRef, { [field]: updated }, { merge:true });
+    });
+  });
+}
+function deleteItem(type, id){
+  const field = type==="expense" ? "expenses" : "incomes";
+  db.runTransaction(tx=>{
+    return tx.get(householdDocRef).then(doc=>{
+      const data = doc.exists ? doc.data() : {};
+      const list = Array.isArray(data[field]) ? data[field] : [];
+      tx.set(householdDocRef, { [field]: list.filter(i=>i.id!==id) }, { merge:true });
+    });
+  }).then(()=>{
+    toast("הפריט נמחק");
+  }).catch(err=>{
+    console.error("שגיאה במחיקה", err);
+    toast(err && err.code==="permission-denied" ? "הענן דחה את המחיקה (אין הרשאה)" : "שגיאה במחיקה — נסה שוב");
+  });
+}
+
+/* ===== Add / Edit forms (full screen) ===== */
+let editingId = { expense:null, income:null };
+
+function openForm(type, id){
+  editingId[type] = id || null;
+  if(type==="expense"){
+    const form = document.getElementById("expenseForm");
+    form.reset();
+    document.getElementById("newCatRow").classList.remove("open");
+    document.getElementById("expenseFormError").textContent = "";
+    if(id){
+      const item = allExpenses.find(e=>e.id===id);
+      document.getElementById("expenseFormTitle").textContent = "עריכת הוצאה";
+      document.getElementById("storeInput").value = item.store||"";
+      document.getElementById("amountInput").value = item.amount||"";
+      document.getElementById("dateInput").value = item.date||todayStr();
+      if(!categories.includes(item.category)) categories.push(item.category);
+      renderCategorySelect();
+      document.getElementById("categorySelect").value = item.category||"";
+      document.getElementById("paymentSelect").value = item.payment||"אשראי";
+      document.getElementById("noteInput").value = item.note||"";
+      document.getElementById("titheCheckbox").checked = !!item.isTithe;
+    } else {
+      document.getElementById("expenseFormTitle").textContent = "הוספת הוצאה";
+      document.getElementById("dateInput").value = todayStr();
+    }
+    document.getElementById("expenseFormScreen").classList.add("open");
+  } else {
+    const form = document.getElementById("incomeForm");
+    form.reset();
+    document.getElementById("newIncomeCatRow").classList.remove("open");
+    document.getElementById("incomeFormError").textContent = "";
+    if(id){
+      const item = allIncomes.find(i=>i.id===id);
+      document.getElementById("incomeFormTitle").textContent = "עריכת הכנסה";
+      document.getElementById("incomeSourceInput").value = item.source||"";
+      document.getElementById("incomeAmountInput").value = item.amount||"";
+      document.getElementById("incomeDateInput").value = item.date||todayStr();
+      if(item.category && !incomeCategories.includes(item.category)) incomeCategories.push(item.category);
+      renderIncomeCategorySelect();
+      document.getElementById("incomeCategorySelect").value = item.category||"אחר";
+      document.getElementById("incomePaymentSelect").value = item.payment||"מזומן";
+      document.getElementById("incomeNoteInput").value = item.note||"";
+      document.getElementById("titheExemptCheckbox").checked = !!item.isTitheExempt;
+    } else {
+      document.getElementById("incomeFormTitle").textContent = "הוספת הכנסה";
+      document.getElementById("incomeDateInput").value = todayStr();
+    }
+    document.getElementById("incomeFormScreen").classList.add("open");
+  }
+}
+function closeForm(type){
+  document.getElementById(type+"FormScreen").classList.remove("open");
+  editingId[type] = null;
+}
+document.getElementById("addExpenseBtn").addEventListener("click", ()=>openForm("expense"));
+document.getElementById("addIncomeBtn").addEventListener("click", ()=>openForm("income"));
+document.querySelectorAll("[data-close-form]").forEach(btn=>{
+  btn.addEventListener("click", (e)=> closeForm(e.target.getAttribute("data-close-form")));
+});
+
+/* ---- Save expense (add or edit) ---- */
+document.getElementById("expenseForm").addEventListener("submit", (ev)=>{
+  ev.preventDefault();
+  const store = document.getElementById("storeInput").value.trim();
+  const amount = parseFloat(document.getElementById("amountInput").value);
+  const date = document.getElementById("dateInput").value || todayStr();
+  const note = document.getElementById("noteInput").value.trim();
+  const isTithe = document.getElementById("titheCheckbox").checked;
+  const catSelect = document.getElementById("categorySelect");
+  const errEl = document.getElementById("expenseFormError");
+
+  if(!store){ errEl.textContent = "נא להזין שם חנות."; return; }
+  if(!amount || amount <= 0){ errEl.textContent = "נא להזין סכום תקין."; return; }
+  if(authFailed){ errEl.textContent = "לא ניתן להתחבר לחשבון האפליקציה כרגע — נסה שוב מאוחר יותר."; return; }
+
+  let category = catSelect.value;
+  if(category === NEW_CAT_VALUE){
+    const newCat = document.getElementById("newCatInput").value.trim();
+    if(!newCat){ errEl.textContent = "נא להזין שם לקטגוריה החדשה."; return; }
+    category = newCat;
+    if(!categories.includes(category)){
+      categories.push(category);
+      localStorage.setItem("cachedCategories", JSON.stringify(categories));
+    }
+  }
+  errEl.textContent = "";
+  const payment = document.getElementById("paymentSelect").value;
+  const id = editingId.expense;
+
+  if(id){
+    updateItem("expense", id, { store, amount, category, date, payment, note, isTithe }).then(()=>{
+      toast("ההוצאה עודכנה ✓");
+      closeForm("expense");
+    }).catch(err=>{
+      console.error(err);
+      toast("שגיאה בעדכון — נסה שוב");
+    });
+  } else {
+    const expense = {
+      id: genId(), store, amount, category, date, payment,
+      source: "אפליקציה", note, recurring: false, dedupKey: null, isTithe,
+      ts: Date.now()
+    };
+    householdDocRef.set(
+      { expenses: firebase.firestore.FieldValue.arrayUnion(expense) },
+      { merge: true }
+    ).then(()=>{
+      toast("ההוצאה נשמרה ✓");
+    }).catch(err=>{
+      console.error("שגיאה בשמירת ההוצאה", err);
+      toast(err && err.code === "permission-denied" ? "הענן דחה את השמירה (אין הרשאה)" : "שגיאה בשמירה — נסה שוב");
+    });
+    closeForm("expense");
+  }
+});
+
+/* ---- Save income (add or edit) ---- */
+document.getElementById("incomeForm").addEventListener("submit", (ev)=>{
+  ev.preventDefault();
+  const source = document.getElementById("incomeSourceInput").value.trim();
+  const amount = parseFloat(document.getElementById("incomeAmountInput").value);
+  const date = document.getElementById("incomeDateInput").value || todayStr();
+  const catSelect = document.getElementById("incomeCategorySelect");
+  const payment = document.getElementById("incomePaymentSelect").value;
+  const note = document.getElementById("incomeNoteInput").value.trim();
+  const isTitheExempt = document.getElementById("titheExemptCheckbox").checked;
+  const errEl = document.getElementById("incomeFormError");
+
+  if(!source){ errEl.textContent = "נא להזין מקור הכנסה."; return; }
+  if(!amount || amount <= 0){ errEl.textContent = "נא להזין סכום תקין."; return; }
+  if(authFailed){ errEl.textContent = "לא ניתן להתחבר לחשבון האפליקציה כרגע — נסה שוב מאוחר יותר."; return; }
+
+  let category = catSelect.value;
+  if(category === NEW_CAT_VALUE){
+    const newCat = document.getElementById("newIncomeCatInput").value.trim();
+    if(!newCat){ errEl.textContent = "נא להזין שם לסוג ההכנסה החדש."; return; }
+    category = newCat;
+    if(!incomeCategories.includes(category)){
+      incomeCategories.push(category);
+      localStorage.setItem("cachedIncomeCategories", JSON.stringify(incomeCategories));
+    }
+  }
+  errEl.textContent = "";
+
+  const id = editingId.income;
+  if(id){
+    updateItem("income", id, { source, amount, category, date, payment, note, isTitheExempt }).then(()=>{
+      toast("ההכנסה עודכנה ✓");
+      closeForm("income");
+    }).catch(err=>{
+      console.error(err);
+      toast("שגיאה בעדכון — נסה שוב");
+    });
+  } else {
+    const income = { id: genId(), source, amount, category, date, payment, note, isTitheExempt, ts: Date.now() };
+    householdDocRef.set(
+      { incomes: firebase.firestore.FieldValue.arrayUnion(income) },
+      { merge: true }
+    ).then(()=>{
+      toast("ההכנסה נשמרה ✓");
+    }).catch(err=>{
+      console.error("שגיאה בשמירת ההכנסה", err);
+      toast(err && err.code === "permission-denied" ? "הענן דחה את השמירה (אין הרשאה)" : "שגיאה בשמירה — נסה שוב");
+    });
+    closeForm("income");
+  }
+});
+
+renderDashboard();
+</script>
+</body>
+</html>
