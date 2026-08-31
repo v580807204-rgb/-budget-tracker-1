@@ -24,18 +24,27 @@
   /* ===== Home dashboard ===== */
   #homeScreen{flex:1;display:flex;flex-direction:column;padding:14px 16px 24px;gap:16px;}
 
-  #monthNav{display:flex;align-items:center;justify-content:space-between;padding:6px 4px;}
-  #monthNav button{background:var(--card);border:1px solid var(--line);border-radius:50%;
-    width:40px;height:40px;font-size:18px;color:var(--ink);cursor:pointer;}
-  #monthNav button:active{transform:scale(.94);}
-  #monthLabel{font-size:18px;font-weight:700;color:var(--ink);}
+  #monthNav{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 4px;}
+  #monthNavTop{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;}
+  #monthNavTop button{background:var(--card);border:1px solid var(--line);border-radius:50%;
+    width:40px;height:40px;min-width:40px;font-size:18px;color:var(--ink);cursor:pointer;flex-shrink:0;}
+  #monthNavTop button:active{transform:scale(.94);}
+  #monthLabel{flex:1;min-width:0;text-align:center;font-size:18px;font-weight:700;color:var(--ink);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #todayBtn{display:none;background:var(--gold-soft);border:1px solid var(--gold);
+    border-radius:20px;padding:0 14px;height:30px;font-size:12px;font-weight:700;color:var(--gold-deep);
+    font-family:inherit;cursor:pointer;white-space:nowrap;align-items:center;-webkit-tap-highlight-color:transparent;}
+  #todayBtn.show{display:inline-flex;}
+  #todayBtn:active{transform:scale(.95);}
 
   #summaryRow{display:flex;gap:12px;}
-  .summary-card{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;
-    padding:16px 14px;box-shadow:var(--shadow);cursor:pointer;text-align:center;}
+  .summary-card{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:18px 14px;box-shadow:var(--shadow);cursor:pointer;text-align:center;}
+  .summary-card .s-amount{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .summary-card:active{transform:scale(.98);}
   .summary-card .s-label{font-size:13px;color:var(--ink-soft);font-weight:600;margin-bottom:6px;}
   .summary-card .s-amount{font-size:22px;font-weight:800;}
+  .summary-card .s-hint{font-size:10.5px;color:var(--ink-soft);margin-top:7px;line-height:1.4;font-weight:500;}
   #expenseCard .s-amount{color:var(--brick);}
   #incomeCard .s-amount{color:var(--sage);}
 
@@ -48,6 +57,15 @@
   .add-btn:focus{outline:none;}
   #addExpenseBtn{background:linear-gradient(160deg,var(--brick),#8f3c2e);}
   #addIncomeBtn{background:linear-gradient(160deg,var(--sage),#3f6b3b);}
+
+  .wide-card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:14px 16px;box-shadow:var(--shadow);}
+  .wc-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .wc-row + .wc-row{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);}
+  .wc-label{font-size:13.5px;color:var(--ink-soft);font-weight:600;}
+  .wc-amount{font-size:17px;font-weight:800;white-space:nowrap;}
+  .wc-amount.positive{color:var(--sage);}
+  .wc-amount.negative{color:var(--brick);}
 
   #emptyHint{text-align:center;color:var(--ink-soft);font-size:13px;margin-top:6px;line-height:1.6;}
 
@@ -63,18 +81,28 @@
   .screen-body{flex:1;overflow-y:auto;padding:14px 16px 24px;}
 
   .list-item{background:var(--card);border:1px solid var(--line);border-radius:12px;
-    padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:10px;}
-  .li-main{flex:1;text-align:right;}
-  .li-name{font-weight:700;font-size:14.5px;}
-  .li-sub{font-size:12px;color:var(--ink-soft);margin-top:2px;}
-  .li-amount{font-weight:800;font-size:15px;white-space:nowrap;}
+    padding:12px 14px;margin-bottom:10px;}
+  .li-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+  .li-icons{display:flex;gap:6px;flex-shrink:0;}
+  .li-icon-btn{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);
+    background:var(--paper);color:var(--ink-soft);display:flex;align-items:center;
+    justify-content:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;}
+  .li-icon-btn svg{width:14px;height:14px;}
+  .li-icon-btn.danger{border-color:var(--brick-soft);color:var(--brick);}
+  .li-icon-btn:active{transform:scale(.93);}
+  .li-title-wrap{flex:1;min-width:0;text-align:right;}
+  .li-name{font-weight:700;font-size:15px;}
+  .li-date{font-size:12px;color:var(--ink-soft);margin-top:1px;}
+  .li-body{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;}
+  .li-amount{font-weight:800;font-size:19px;white-space:nowrap;}
   #expenseListScreen .li-amount{color:var(--brick);}
   #incomeListScreen .li-amount{color:var(--sage);}
-  .li-actions{display:flex;gap:6px;flex-direction:column;}
-  .icon-btn{background:none;border:1px solid var(--line);border-radius:8px;padding:5px 10px;
-    font-size:12.5px;font-weight:600;font-family:inherit;color:var(--ink-soft);cursor:pointer;
-    white-space:nowrap;display:flex;align-items:center;justify-content:center;}
-  .icon-btn.danger{color:var(--brick);border-color:var(--brick-soft);}
+  .li-tags{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;}
+  .li-tag{display:inline-block;background:transparent;border:1px solid var(--line);
+    color:var(--ink-soft);border-radius:20px;padding:2px 8px;font-size:11px;font-weight:600;white-space:nowrap;}
+  .li-tag.tithe{background:var(--sage-soft);color:var(--sage);border-color:var(--sage-soft);}
+  .li-note{font-size:12px;color:var(--ink-soft);margin-top:8px;padding-top:6px;
+    border-top:1px solid var(--line);line-height:1.4;font-style:italic;}
 
   .field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;text-align:right;}
   .field label{font-size:13px;color:var(--ink-soft);font-weight:600;}
@@ -97,6 +125,38 @@
     background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;
     box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;z-index:30;max-width:88vw;text-align:center;}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* Custom confirm popup — some minimal WebView wrappers don't implement the native
+     window.confirm() JS dialog at all, so we can't rely on it for anything the user must
+     see and respond to (like confirming a delete). This is a self-contained substitute. */
+  #confirmOverlay{position:fixed;inset:0;background:rgba(43,38,32,.45);z-index:40;
+    display:none;align-items:center;justify-content:center;padding:24px;}
+  #confirmOverlay.open{display:flex;}
+  #confirmBox{background:var(--card);border-radius:16px;padding:22px 20px;max-width:320px;
+    width:100%;box-shadow:var(--shadow-lg);text-align:center;}
+  #confirmBox p{margin:0 0 18px;font-size:15px;color:var(--ink);line-height:1.5;}
+  #confirmBox .confirm-actions{display:flex;gap:10px;}
+  #confirmBox button{flex:1;border:none;border-radius:12px;padding:11px;font-size:14.5px;
+    font-weight:700;font-family:inherit;cursor:pointer;}
+  #confirmCancelBtn{background:var(--paper);border:1px solid var(--line);color:var(--ink-soft);}
+  #confirmOkBtn{background:var(--brick);color:#fff;}
+  #confirmOkBtn:active, #confirmCancelBtn:active{transform:scale(.97);}
+
+  /* Receipt-scan button (top-left of the add-expense screen) */
+  .scan-receipt-btn{width:60px;height:34px;border:1px solid var(--line);background:var(--card);
+    border-radius:10px;color:var(--ink-soft);display:flex;align-items:center;justify-content:center;
+    cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;}
+  .scan-receipt-btn svg{width:19px;height:19px;}
+  .scan-receipt-btn:active{transform:scale(.94);}
+  .scan-receipt-btn.busy{opacity:.55;pointer-events:none;}
+
+  /* Fullscreen receipt image viewer */
+  #receiptViewOverlay{position:fixed;inset:0;background:rgba(20,17,13,.9);z-index:50;
+    display:none;align-items:center;justify-content:center;padding:20px;}
+  #receiptViewOverlay.open{display:flex;}
+  #receiptViewOverlay img{max-width:100%;max-height:80vh;border-radius:10px;box-shadow:var(--shadow-lg);}
+  #receiptViewClose{position:absolute;top:20px;left:20px;width:38px;height:38px;border-radius:50%;
+    border:none;background:rgba(255,255,255,.15);color:#fff;font-size:18px;cursor:pointer;}
 </style>
 </head>
 <body>
@@ -106,19 +166,24 @@
   <!-- ===== Home dashboard ===== -->
   <div id="homeScreen">
     <div id="monthNav">
-      <button type="button" id="prevMonthBtn">‹</button>
-      <div id="monthLabel">—</div>
-      <button type="button" id="nextMonthBtn">›</button>
+      <div id="monthNavTop">
+        <button type="button" id="prevMonthBtn">‹</button>
+        <div id="monthLabel">—</div>
+        <button type="button" id="nextMonthBtn">›</button>
+      </div>
+      <button type="button" id="todayBtn">חזרה לחודש הנוכחי</button>
     </div>
 
     <div id="summaryRow">
       <div class="summary-card" id="expenseCard">
         <div class="s-label">הוצאות החודש</div>
         <div class="s-amount" id="expenseTotal">₪0</div>
+        <div class="s-hint">לחיצה כאן תציג את כל ההוצאות של החודש</div>
       </div>
       <div class="summary-card" id="incomeCard">
         <div class="s-label">הכנסות החודש</div>
         <div class="s-amount" id="incomeTotal">₪0</div>
+        <div class="s-hint">לחיצה כאן תציג את כל ההכנסות של החודש</div>
       </div>
     </div>
 
@@ -127,7 +192,23 @@
       <button type="button" class="add-btn" id="addIncomeBtn">+ הוספת הכנסה</button>
     </div>
 
-    <div id="emptyHint">לחיצה על "הוצאות" או "הכנסות" מציגה את כל הפריטים של החודש, עם אפשרות עריכה ומחיקה.</div>
+    <div class="wide-card" id="titheCard">
+      <div class="wc-row">
+        <div class="wc-label" id="titheLabel">יתרת מעשרות לתת</div>
+        <div class="wc-amount" id="titheAmount">₪0</div>
+      </div>
+    </div>
+
+    <div class="wide-card" id="balanceCard">
+      <div class="wc-row">
+        <div class="wc-label" id="monthBalanceLabel">החודש אנחנו</div>
+        <div class="wc-amount" id="monthBalanceAmount">₪0</div>
+      </div>
+      <div class="wc-row">
+        <div class="wc-label">מתחילת התיעוד אנחנו</div>
+        <div class="wc-amount" id="allTimeBalanceAmount">₪0</div>
+      </div>
+    </div>
   </div>
 
   <!-- ===== Expense list (full screen) ===== -->
@@ -155,7 +236,10 @@
     <div class="screen-header">
       <button type="button" class="backBtn" data-close-form="expense">סגירה</button>
       <h2 id="expenseFormTitle">הוספת הוצאה</h2>
-      <span style="width:60px"></span>
+      <button type="button" class="scan-receipt-btn" id="scanReceiptBtn" aria-label="סריקת קבלה" title="סריקת קבלה">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></svg>
+      </button>
+      <input type="file" id="receiptFileInput" accept="image/*" style="display:none">
     </div>
     <div class="screen-body">
       <form id="expenseForm">
@@ -252,9 +336,89 @@
 
   <div id="toast"></div>
 
+  <div id="confirmOverlay">
+    <div id="confirmBox">
+      <p id="confirmMessage">למחוק פריט זה?</p>
+      <div class="confirm-actions">
+        <button type="button" id="confirmCancelBtn">ביטול</button>
+        <button type="button" id="confirmOkBtn">מחיקה</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="receiptViewOverlay">
+    <button type="button" id="receiptViewClose" aria-label="סגירה">✕</button>
+    <img id="receiptViewImg" src="" alt="צילום קבלה">
+  </div>
+
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-storage-compat.js"></script>
+
+<!--
+  Firebase AI Logic (Gemini) only ships as an ES module, not as a classic "-compat.js" global
+  script like the SDKs above — so it's loaded separately here and exposes one function,
+  window.__analyzeReceipt(), for the rest of the (non-module) app script to call.
+
+  ⚠ One-time setup required in the Firebase console before this works (Firebase console →
+  your project → "AI Logic" in the left sidebar → follow the guided setup → choose the
+  "Gemini Developer API" provider, which has a free tier and needs no billing account). Without
+  that setup, calls below will fail with a clear error, and the receipt fields just stay empty
+  for the user to fill in by hand — it never blocks the rest of the app.
+
+  ⚠ Google is requiring Firebase App Check for all Firebase AI Logic calls starting
+  Nov 2, 2026. This app doesn't have App Check wired up yet (it needs a native Play Integrity
+  integration, which is a separate follow-up change to MainActivity.java + build.gradle before
+  that date) — flagging clearly here so it doesn't get forgotten.
+-->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+  import { getAI, getGenerativeModel, GoogleAIBackend, Schema } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-ai.js";
+
+  const aiFirebaseConfig = {
+    apiKey: "AIzaSyA4Hq8NfveETyyAQbLAjAvhbdPMMMTnxHk",
+    authDomain: "yoman-hotzaot.firebaseapp.com",
+    projectId: "yoman-hotzaot",
+    storageBucket: "yoman-hotzaot.firebasestorage.app",
+    messagingSenderId: "414100562330",
+    appId: "1:414100562330:web:f334a1b1436142bf755a23"
+  };
+  // Separate named app instance so this module doesn't collide with the classic compat SDK's
+  // default app instance initialized further down in the page.
+  const aiApp = initializeApp(aiFirebaseConfig, "receiptScannerApp");
+  const ai = getAI(aiApp, { backend: new GoogleAIBackend() });
+
+  // The category list is duplicated here (rather than read from the page's `categories`
+  // variable) because this module's scope can't see the classic script's variables, and the
+  // enum has to be known before the schema is built — it only needs to be roughly right, since
+  // the classic script re-validates against the live category list before using the result.
+  const CATEGORY_ENUM = ["מזון","תחבורה","דיור וחשבונות","בילויים ופנאי","בריאות","ביגוד","חינוך","ביטוח","עירייה וממשלה","העברות","דמי כרטיס","אחר"];
+
+  const receiptSchema = Schema.object({
+    properties: {
+      storeName: Schema.string({ description: "שם בית העסק/החנות המופיע בקבלה, נקי מכתובת או מספרי טלפון" }),
+      amount: Schema.number({ description: "הסכום הסופי ששולם בקבלה (הסכום לתשלום/סה\"כ), כמספר בלבד" }),
+      category: Schema.enumString({ enum: CATEGORY_ENUM })
+    },
+    optionalProperties: ["category"]
+  });
+
+  const model = getGenerativeModel(ai, {
+    model: "gemini-3.1-flash",
+    generationConfig: { responseMimeType: "application/json", responseSchema: receiptSchema }
+  });
+
+  // base64Data: raw base64 WITHOUT the "data:image/...;base64," prefix.
+  window.__analyzeReceipt = async function(base64Data, mimeType){
+    const result = await model.generateContent([
+      { text: "זו תמונה של קבלה ישראלית. חלץ ממנה את שם בית העסק ואת הסכום הכולל ששולם, ונחש קטגוריית הוצאה מתאימה." },
+      { inlineData: { data: base64Data, mimeType: mimeType || "image/jpeg" } }
+    ]);
+    return JSON.parse(result.response.text());
+  };
+</script>
+
 <script>
 /* ===== Same Firebase project the website writes to ===== */
 const firebaseConfig = {
@@ -267,12 +431,14 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
+const storage = firebase.storage();
 // Built-in offline queue: writes made with no network are stored on the device automatically
 // and sent to the server the moment the connection comes back — no custom queueing code needed.
 db.enablePersistence({ synchronizeTabs:true }).catch(err=>{
   console.warn("Firestore persistence not enabled:", err.code);
 });
 const householdDocRef = db.collection("households").doc("shared");
+
 
 /* ===== App-only sign-in =====
    The Firestore rules require request.auth.token.email to be in the whitelist.
@@ -336,6 +502,83 @@ function toast(msg){
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+
+/* Small inline SVG icons for the list rows — kept inline (not a webfont) so they still
+   render correctly offline, with no dependency on a CDN being reachable. */
+const EDIT_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+const DELETE_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`;
+const RECEIPT_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16l3-2 3 2 3-2 3 2V8z"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h3"/></svg>`;
+
+/* ---- Custom confirm popup (replacement for window.confirm — see CSS comment above) ---- */
+let confirmResolve = null;
+function askConfirm(message, okOnly){
+  document.getElementById("confirmMessage").textContent = message;
+  document.getElementById("confirmCancelBtn").style.display = okOnly ? "none" : "";
+  document.getElementById("confirmOkBtn").textContent = okOnly ? "הבנתי" : "מחיקה";
+  document.getElementById("confirmOverlay").classList.add("open");
+  return new Promise(resolve=>{ confirmResolve = resolve; });
+}
+/* Simple alias for the "OK only" case, used for the post-scan reminder message. */
+function showInfo(message){ return askConfirm(message, true); }
+function closeConfirm(result){
+  document.getElementById("confirmOverlay").classList.remove("open");
+  document.getElementById("confirmCancelBtn").style.display = "";
+  document.getElementById("confirmOkBtn").textContent = "מחיקה";
+  if(confirmResolve){ confirmResolve(result); confirmResolve = null; }
+}
+document.getElementById("confirmOkBtn").addEventListener("click", ()=> closeConfirm(true));
+document.getElementById("confirmCancelBtn").addEventListener("click", ()=> closeConfirm(false));
+document.getElementById("confirmOverlay").addEventListener("click", (e)=>{
+  if(e.target.id === "confirmOverlay") closeConfirm(false);
+});
+
+/* ---- Receipt scanning (camera icon in the add-expense screen header) ---- */
+function fileToBase64(file){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = ()=> resolve(reader.result.split(",")[1]); // strip the "data:...;base64," prefix
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+document.getElementById("scanReceiptBtn").addEventListener("click", ()=>{
+  document.getElementById("receiptFileInput").click();
+});
+document.getElementById("receiptFileInput").addEventListener("change", async (e)=>{
+  const file = e.target.files && e.target.files[0];
+  e.target.value = ""; // allow picking the exact same file again later
+  if(!file) return;
+
+  const btn = document.getElementById("scanReceiptBtn");
+  btn.classList.add("busy");
+  try{
+    const base64 = await fileToBase64(file);
+    pendingReceiptBase64 = base64;
+    pendingReceiptMime = file.type || "image/jpeg";
+
+    if(typeof window.__analyzeReceipt !== "function"){
+      throw new Error("AI module not loaded");
+    }
+    const parsed = await window.__analyzeReceipt(base64, pendingReceiptMime);
+
+    if(parsed && parsed.storeName) document.getElementById("storeInput").value = parsed.storeName;
+    if(parsed && typeof parsed.amount === "number" && parsed.amount > 0){
+      document.getElementById("amountInput").value = parsed.amount;
+    }
+    if(parsed && parsed.category && categories.includes(parsed.category)){
+      renderCategorySelect();
+      document.getElementById("categorySelect").value = parsed.category;
+    }
+    toast("הקבלה נסרקה — אפשר לתקן כל שדה לפני השמירה");
+    await showInfo("כל מה שנשאר זה למלא צורת תשלום, לסמן אם זו הוצאת מעשר, ולהוסיף הערה אם רוצים.");
+  } catch(err){
+    console.error("שגיאה בסריקת קבלה", err);
+    toast("לא הצלחתי לסרוק את הקבלה אוטומטית — אפשר למלא ידנית (התמונה עדיין תישמר עם ההוצאה)");
+  } finally {
+    btn.classList.remove("busy");
+  }
+});
+
 
 /* ---- Connection status bar ----
    navigator.onLine only tells us the device has *some* network interface up — it says nothing
@@ -431,6 +674,8 @@ renderIncomeCategorySelect();
 function renderDashboard(){
   document.getElementById("monthLabel").textContent = monthLabel(selectedMonth);
   const key = monthKey(selectedMonth);
+  const isCurrentMonth = key === monthKey(new Date());
+  document.getElementById("todayBtn").classList.toggle("show", !isCurrentMonth);
 
   const monthExpenses = allExpenses.filter(e=>itemMonthKey(e.date)===key);
   const monthIncomes = allIncomes.filter(i=>itemMonthKey(i.date)===key);
@@ -440,6 +685,74 @@ function renderDashboard(){
 
   document.getElementById("expenseTotal").textContent = "₪"+expenseSum.toLocaleString();
   document.getElementById("incomeTotal").textContent = "₪"+incomeSum.toLocaleString();
+
+  fitAmountText(document.getElementById("expenseTotal"));
+  fitAmountText(document.getElementById("incomeTotal"));
+
+  renderTitheCard();
+  renderBalanceCard(isCurrentMonth, incomeSum, expenseSum);
+}
+
+/* Formats a plus/minus phrase, e.g. "בפלוס של ₪1,234" or "במינוס של ₪1,234". */
+function plusMinusPhrase(diff){
+  const amount = Math.round(Math.abs(diff)).toLocaleString();
+  return diff >= 0 ? `בפלוס של ₪${amount}` : `במינוס של ₪${amount}`;
+}
+function setAmountEl(el, diff, text){
+  el.textContent = text;
+  el.classList.remove("positive","negative");
+  el.classList.add(diff >= 0 ? "positive" : "negative");
+}
+
+/* ---- "יתרת מעשרות לתת" — accumulates across all time, never resets month to month ---- */
+function renderTitheCard(){
+  const titheableIncome = allIncomes
+    .filter(i=>!i.isTitheExempt)
+    .reduce((s,i)=>s+(Number(i.amount)||0), 0);
+  const titheGiven = allExpenses
+    .filter(e=>e.isTithe)
+    .reduce((s,e)=>s+(Number(e.amount)||0), 0);
+  const owed = titheableIncome * 0.10 - titheGiven;
+
+  const labelEl = document.getElementById("titheLabel");
+  const amountEl = document.getElementById("titheAmount");
+  if(owed > 0){
+    labelEl.textContent = "יתרת מעשרות לתת";
+    setAmountEl(amountEl, -1, "₪"+Math.round(owed).toLocaleString());
+  } else {
+    labelEl.textContent = "נתת מעבר לנדרש במעשרות";
+    setAmountEl(amountEl, 1, "₪"+Math.round(Math.abs(owed)).toLocaleString());
+  }
+}
+
+/* ---- Surplus/deficit card: top row is for the viewed month, bottom row is lifetime ---- */
+function renderBalanceCard(isCurrentMonth, monthIncomeSum, monthExpenseSum){
+  const monthDiff = monthIncomeSum - monthExpenseSum;
+  const labelEl = document.getElementById("monthBalanceLabel");
+  const amountEl = document.getElementById("monthBalanceAmount");
+  if(isCurrentMonth){
+    labelEl.textContent = "החודש אנחנו";
+  } else {
+    labelEl.textContent = `חודש ${MONTH_NAMES[selectedMonth.getMonth()]} נגמר`;
+  }
+  setAmountEl(amountEl, monthDiff, plusMinusPhrase(monthDiff));
+
+  const allTimeIncome = allIncomes.reduce((s,i)=>s+(Number(i.amount)||0), 0);
+  const allTimeExpense = allExpenses.reduce((s,e)=>s+(Number(e.amount)||0), 0);
+  const allTimeDiff = allTimeIncome - allTimeExpense;
+  setAmountEl(document.getElementById("allTimeBalanceAmount"), allTimeDiff, plusMinusPhrase(allTimeDiff));
+}
+
+/* Shrinks an amount's font-size just enough for it to fit on one line
+   inside its card, instead of getting cut off with an ellipsis. */
+function fitAmountText(el){
+  const MAX_SIZE = 22, MIN_SIZE = 13;
+  el.style.fontSize = MAX_SIZE + "px";
+  let size = MAX_SIZE;
+  while (el.scrollWidth > el.clientWidth && size > MIN_SIZE){
+    size -= 1;
+    el.style.fontSize = size + "px";
+  }
 }
 
 document.getElementById("prevMonthBtn").addEventListener("click", ()=>{
@@ -448,6 +761,10 @@ document.getElementById("prevMonthBtn").addEventListener("click", ()=>{
 });
 document.getElementById("nextMonthBtn").addEventListener("click", ()=>{
   selectedMonth.setMonth(selectedMonth.getMonth()+1);
+  renderDashboard();
+});
+document.getElementById("todayBtn").addEventListener("click", ()=>{
+  selectedMonth = new Date(); selectedMonth.setDate(1); selectedMonth.setHours(0,0,0,0);
   renderDashboard();
 });
 
@@ -485,18 +802,36 @@ function renderList(type){
 
   body.innerHTML = items.map(it=>{
     const name = type==="expense" ? it.store : it.source;
-    const sub = type==="expense" ? [it.category, it.date].filter(Boolean).join(" · ") : [it.category, it.date].filter(Boolean).join(" · ");
+    // Category/payment/source/tithe as pill tags, date sits next to the name up top,
+    // and a note line (if any) sits below with its own divider.
+    const tags = type==="expense" ? [it.category, it.payment, it.source] : [it.category, it.payment];
+    const titheTag = type==="expense" && it.isTithe ? "מעשר"
+                    : type==="income" && it.isTitheExempt ? "פטור ממעשר" : null;
+    const tagsHtml = tags.filter(Boolean).map(t=>`<span class="li-tag">${escapeHtml(t)}</span>`).join("")
+      + (titheTag ? `<span class="li-tag tithe">${escapeHtml(titheTag)}</span>` : "");
+    const dateHtml = it.date ? `<div class="li-date">${escapeHtml(it.date)}</div>` : "";
+    const noteHtml = it.note ? `<div class="li-note">${escapeHtml(it.note)}</div>` : "";
+    const receiptBtnHtml = it.receiptUrl
+      ? `<button type="button" class="li-icon-btn" data-view-receipt="${escapeHtml(it.receiptUrl)}" aria-label="צפייה בקבלה">${RECEIPT_ICON}</button>`
+      : "";
     return `
       <div class="list-item" data-id="${it.id}">
-        <div class="li-actions">
-          <button type="button" class="icon-btn" data-edit="${it.id}" data-type="${type}" title="עריכה">ערוך</button>
-          <button type="button" class="icon-btn danger" data-delete="${it.id}" data-type="${type}" title="מחיקה">מחק</button>
+        <div class="li-header">
+          <div class="li-icons">
+            ${receiptBtnHtml}
+            <button type="button" class="li-icon-btn" data-edit="${it.id}" data-type="${type}" aria-label="עריכה">${EDIT_ICON}</button>
+            <button type="button" class="li-icon-btn danger" data-delete="${it.id}" data-type="${type}" aria-label="מחיקה">${DELETE_ICON}</button>
+          </div>
+          <div class="li-title-wrap">
+            <div class="li-name">${escapeHtml(name||"")}</div>
+            ${dateHtml}
+          </div>
         </div>
-        <div class="li-main">
-          <div class="li-name">${escapeHtml(name||"")}</div>
-          <div class="li-sub">${escapeHtml(sub)}</div>
+        <div class="li-body">
+          <div class="li-amount">₪${(Number(it.amount)||0).toLocaleString()}</div>
+          <div class="li-tags">${tagsHtml}</div>
         </div>
-        <div class="li-amount">₪${(Number(it.amount)||0).toLocaleString()}</div>
+        ${noteHtml}
       </div>`;
   }).join("");
 }
@@ -510,44 +845,76 @@ document.querySelectorAll("[data-close-list]").forEach(btn=>{
   });
 });
 
-/* Delegate edit/delete clicks inside either list body */
+/* Delegate edit/delete clicks inside either list body.
+   Use closest() rather than reading e.target directly — now that these buttons contain an
+   inline SVG icon, a click can land on the <svg>/<path> itself, which has no data-* attributes
+   of its own, so reading e.target directly would silently miss the click. */
 document.body.addEventListener("click", (e)=>{
-  const editId = e.target.getAttribute && e.target.getAttribute("data-edit");
-  const delId = e.target.getAttribute && e.target.getAttribute("data-delete");
-  if(editId){
-    const type = e.target.getAttribute("data-type");
-    openForm(type, editId);
-  } else if(delId){
-    const type = e.target.getAttribute("data-type");
-    if(confirm("למחוק פריט זה?")) deleteItem(type, delId);
+  const editBtn = e.target.closest && e.target.closest("[data-edit]");
+  const delBtn = e.target.closest && e.target.closest("[data-delete]");
+  const receiptBtn = e.target.closest && e.target.closest("[data-view-receipt]");
+  if(editBtn){
+    openForm(editBtn.getAttribute("data-type"), editBtn.getAttribute("data-edit"));
+  } else if(delBtn){
+    const type = delBtn.getAttribute("data-type");
+    const delId = delBtn.getAttribute("data-delete");
+    askConfirm("למחוק פריט זה?").then(ok=>{ if(ok) deleteItem(type, delId); });
+  } else if(receiptBtn){
+    document.getElementById("receiptViewImg").src = receiptBtn.getAttribute("data-view-receipt");
+    document.getElementById("receiptViewOverlay").classList.add("open");
+  }
+});
+document.getElementById("receiptViewClose").addEventListener("click", ()=>{
+  document.getElementById("receiptViewOverlay").classList.remove("open");
+  document.getElementById("receiptViewImg").src = "";
+});
+document.getElementById("receiptViewOverlay").addEventListener("click", (e)=>{
+  if(e.target.id === "receiptViewOverlay"){
+    document.getElementById("receiptViewOverlay").classList.remove("open");
+    document.getElementById("receiptViewImg").src = "";
   }
 });
 
-/* ===== Firestore read-modify-write helpers (needed for edit/delete — arrayUnion can only add) ===== */
+/* ===== Firestore write helpers (edit/delete) =====
+   IMPORTANT: these deliberately avoid db.runTransaction(). Transactions require a live
+   round-trip to the server to read the current document, so they simply fail while offline —
+   nothing gets queued. That was the bug behind "מחק לא עובד": an offline delete silently did
+   nothing, and once the connection came back the untouched cloud copy would refresh the local
+   list, making it look like the deleted item "came back".
+   Instead we use arrayRemove/arrayUnion with the exact item object already sitting in our
+   local allExpenses/allIncomes array (kept in sync by the onSnapshot listener, including its
+   offline cache). arrayRemove/arrayUnion writes don't need a prior read, so the Firestore SDK
+   queues them locally when offline, applies them to the local cache immediately (so the UI
+   updates right away), and flushes them to the server automatically once reconnected. */
 function updateItem(type, id, newFields){
   const field = type==="expense" ? "expenses" : "incomes";
-  return db.runTransaction(tx=>{
-    return tx.get(householdDocRef).then(doc=>{
-      const data = doc.exists ? doc.data() : {};
-      const list = Array.isArray(data[field]) ? data[field] : [];
-      const idx = list.findIndex(i=>i.id===id);
-      if(idx === -1) throw new Error("item-not-found");
-      const updated = [...list];
-      updated[idx] = { ...updated[idx], ...newFields };
-      tx.set(householdDocRef, { [field]: updated }, { merge:true });
-    });
-  });
+  const source = type==="expense" ? allExpenses : allIncomes;
+  const oldItem = source.find(i=>i.id===id);
+  if(!oldItem) return Promise.reject(new Error("item-not-found"));
+  const newItem = { ...oldItem, ...newFields };
+  return householdDocRef.update({
+    [field]: firebase.firestore.FieldValue.arrayRemove(oldItem)
+  }).then(()=> householdDocRef.update({
+    [field]: firebase.firestore.FieldValue.arrayUnion(newItem)
+  }));
 }
 function deleteItem(type, id){
   const field = type==="expense" ? "expenses" : "incomes";
-  db.runTransaction(tx=>{
-    return tx.get(householdDocRef).then(doc=>{
-      const data = doc.exists ? doc.data() : {};
-      const list = Array.isArray(data[field]) ? data[field] : [];
-      tx.set(householdDocRef, { [field]: list.filter(i=>i.id!==id) }, { merge:true });
-    });
+  const source = type==="expense" ? allExpenses : allIncomes;
+  const item = source.find(i=>i.id===id);
+  if(!item){ toast("הפריט כבר לא קיים"); return; }
+  // Optimistically remove it from our own local arrays right away too, so the list updates
+  // instantly even before Firestore's own offline-cache echo comes back.
+  if(type==="expense") allExpenses = allExpenses.filter(i=>i.id!==id);
+  else allIncomes = allIncomes.filter(i=>i.id!==id);
+  renderDashboard();
+  if(document.getElementById("expenseListScreen").classList.contains("open")) renderList("expense");
+  if(document.getElementById("incomeListScreen").classList.contains("open")) renderList("income");
+
+  householdDocRef.update({
+    [field]: firebase.firestore.FieldValue.arrayRemove(item)
   }).then(()=>{
-    toast("הפריט נמחק");
+    toast(navigator.onLine ? "הפריט נמחק" : "הפריט נמחק — יסתנכרן עם הענן כשהחיבור יחזור");
   }).catch(err=>{
     console.error("שגיאה במחיקה", err);
     toast(err && err.code==="permission-denied" ? "הענן דחה את המחיקה (אין הרשאה)" : "שגיאה במחיקה — נסה שוב");
@@ -556,6 +923,11 @@ function deleteItem(type, id){
 
 /* ===== Add / Edit forms (full screen) ===== */
 let editingId = { expense:null, income:null };
+// Receipt-scan state for the expense form: a freshly scanned photo (base64, not yet uploaded)
+// takes priority over whatever receipt URL was already attached to the item being edited.
+let pendingReceiptBase64 = null;
+let pendingReceiptMime = null;
+let existingReceiptUrl = null;
 
 function openForm(type, id){
   editingId[type] = id || null;
@@ -564,6 +936,9 @@ function openForm(type, id){
     form.reset();
     document.getElementById("newCatRow").classList.remove("open");
     document.getElementById("expenseFormError").textContent = "";
+    // Reset any in-progress receipt scan from a previous open of this form.
+    pendingReceiptBase64 = null;
+    pendingReceiptMime = null;
     if(id){
       const item = allExpenses.find(e=>e.id===id);
       document.getElementById("expenseFormTitle").textContent = "עריכת הוצאה";
@@ -576,9 +951,12 @@ function openForm(type, id){
       document.getElementById("paymentSelect").value = item.payment||"אשראי";
       document.getElementById("noteInput").value = item.note||"";
       document.getElementById("titheCheckbox").checked = !!item.isTithe;
+      // Keep whatever receipt image is already attached unless the user scans a new one.
+      existingReceiptUrl = item.receiptUrl || null;
     } else {
       document.getElementById("expenseFormTitle").textContent = "הוספת הוצאה";
       document.getElementById("dateInput").value = todayStr();
+      existingReceiptUrl = null;
     }
     document.getElementById("expenseFormScreen").classList.add("open");
   } else {
@@ -643,32 +1021,56 @@ document.getElementById("expenseForm").addEventListener("submit", (ev)=>{
   errEl.textContent = "";
   const payment = document.getElementById("paymentSelect").value;
   const id = editingId.expense;
+  const finalId = id || genId();
+  const scannedBase64 = pendingReceiptBase64, scannedMime = pendingReceiptMime;
+  pendingReceiptBase64 = null; pendingReceiptMime = null;
 
-  if(id){
-    updateItem("expense", id, { store, amount, category, date, payment, note, isTithe }).then(()=>{
-      toast("ההוצאה עודכנה ✓");
-      closeForm("expense");
-    }).catch(err=>{
-      console.error(err);
-      toast("שגיאה בעדכון — נסה שוב");
-    });
-  } else {
-    const expense = {
-      id: genId(), store, amount, category, date, payment,
-      source: "אפליקציה", note, recurring: false, dedupKey: null, isTithe,
-      ts: Date.now()
-    };
-    householdDocRef.set(
-      { expenses: firebase.firestore.FieldValue.arrayUnion(expense) },
-      { merge: true }
-    ).then(()=>{
-      toast("ההוצאה נשמרה ✓");
-    }).catch(err=>{
-      console.error("שגיאה בשמירת ההוצאה", err);
-      toast(err && err.code === "permission-denied" ? "הענן דחה את השמירה (אין הרשאה)" : "שגיאה בשמירה — נסה שוב");
-    });
-    closeForm("expense");
-  }
+  closeForm("expense");
+
+  (async ()=>{
+    // Upload the receipt photo (if one was scanned) before writing the record — but never let a
+    // failed/offline upload block saving the expense itself; the numbers matter more than the photo.
+    let receiptUrl = null;
+    if(scannedBase64){
+      try{
+        const ext = (scannedMime && scannedMime.includes("png")) ? "png" : "jpg";
+        const ref = storage.ref(`receipts/${finalId}.${ext}`);
+        await ref.putString(scannedBase64, "base64", { contentType: scannedMime || "image/jpeg" });
+        receiptUrl = await ref.getDownloadURL();
+      } catch(err){
+        console.error("שגיאה בהעלאת צילום הקבלה", err);
+        toast("ההוצאה נשמרת, אך לא הצלחתי להעלות את צילום הקבלה (יתכן שאין חיבור)");
+      }
+    }
+
+    if(id){
+      updateItem("expense", id, {
+        store, amount, category, date, payment, note, isTithe,
+        ...(receiptUrl ? { receiptUrl } : {})
+      }).then(()=>{
+        toast("ההוצאה עודכנה ✓");
+      }).catch(err=>{
+        console.error(err);
+        toast("שגיאה בעדכון — נסה שוב");
+      });
+    } else {
+      const expense = {
+        id: finalId, store, amount, category, date, payment,
+        source: "אפליקציה", note, recurring: false, dedupKey: null, isTithe,
+        receiptUrl: receiptUrl || null,
+        ts: Date.now()
+      };
+      householdDocRef.set(
+        { expenses: firebase.firestore.FieldValue.arrayUnion(expense) },
+        { merge: true }
+      ).then(()=>{
+        toast("ההוצאה נשמרה ✓");
+      }).catch(err=>{
+        console.error("שגיאה בשמירת ההוצאה", err);
+        toast(err && err.code === "permission-denied" ? "הענן דחה את השמירה (אין הרשאה)" : "שגיאה בשמירה — נסה שוב");
+      });
+    }
+  })();
 });
 
 /* ---- Save income (add or edit) ---- */
