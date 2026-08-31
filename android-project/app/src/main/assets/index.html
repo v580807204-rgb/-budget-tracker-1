@@ -638,7 +638,11 @@ document.getElementById("receiptFileInput").addEventListener("change", async (e)
     await showInfo("כל מה שנשאר זה למלא צורת תשלום, לסמן אם זו הוצאת מעשר, ולהוסיף הערה אם רוצים.");
   } catch(err){
     console.error("שגיאה בסריקת קבלה", err);
-    toast("לא הצלחתי לסרוק את הקבלה אוטומטית — אפשר למלא ידנית (התמונה עדיין תישמר עם ההוצאה)");
+    // Show the *real* underlying error (not just a generic message) so it can be diagnosed —
+    // e.g. "AI Logic backend not enabled", "API key invalid", "permission-denied", a 404 for a
+    // bad model name, etc. This stays on screen (unlike the toast) so it can be read/copied.
+    const detail = (err && (err.code || err.message)) ? (err.code || err.message) : String(err);
+    await showInfo("לא הצלחתי לסרוק את הקבלה אוטומטית (התמונה עדיין תישמר עם ההוצאה).\n\nפרטי השגיאה:\n" + detail);
   } finally {
     btn.classList.remove("busy");
   }
