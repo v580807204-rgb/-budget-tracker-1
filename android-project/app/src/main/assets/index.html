@@ -405,7 +405,10 @@
   });
 
   const model = getGenerativeModel(ai, {
-    model: "gemini-3.1-flash",
+    // "gemini-3.1-flash" is not a real model ID — every call to it fails (that's the constant
+    // scan failure). The correct multimodal model for this kind of extraction is
+    // gemini-3.1-flash-lite (fast, cheap, no billing account required, and it accepts images).
+    model: "gemini-3.1-flash-lite",
     generationConfig: { responseMimeType: "application/json", responseSchema: receiptSchema }
   });
 
@@ -492,6 +495,68 @@ function todayStr(){
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
 function genId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+/* ===== Offline-safe receipt photo upload queue =====
+   Firebase Storage (unlike Firestore) has no built-in offline queue: an upload attempted while
+   offline just throws, and until now that photo was silently lost forever — the expense was
+   saved but the picture was gone. This queue keeps the photo on the device (localStorage) the
+   moment it fails to upload, and retries automatically the next time we're online, updating the
+   already-saved expense/income with the resulting receiptUrl once the upload succeeds. */
+const PENDING_RECEIPTS_KEY = "pendingReceiptUploads";
+function getPendingReceipts(){
+  try{ return JSON.parse(localStorage.getItem(PENDING_RECEIPTS_KEY) || "{}"); }
+  catch(e){ return {}; }
+}
+function savePendingReceipts(map){
+  try{ localStorage.setItem(PENDING_RECEIPTS_KEY, JSON.stringify(map)); }
+  catch(e){ console.error("לא ניתן לשמור תור צילומים ממתינים במכשיר (יתכן שאין מקום פנוי)", e); }
+}
+function queueReceiptForUpload(itemType, id, base64, mime){
+  const pending = getPendingReceipts();
+  pending[id] = { itemType, base64, mime: mime || "image/jpeg", queuedAt: Date.now() };
+  savePendingReceipts(pending);
+}
+function dequeueReceipt(id){
+  const pending = getPendingReceipts();
+  delete pending[id];
+  savePendingReceipts(pending);
+}
+async function uploadReceiptPhoto(id, base64, mime){
+  const ext = (mime && mime.includes("png")) ? "png" : "jpg";
+  const ref = storage.ref(`receipts/${id}.${ext}`);
+  await ref.putString(base64, "base64", { contentType: mime || "image/jpeg" });
+  return await ref.getDownloadURL();
+}
+let flushingReceiptQueue = false;
+async function flushPendingReceiptQueue(){
+  if(flushingReceiptQueue) return;
+  flushingReceiptQueue = true;
+  try{
+    const pending = getPendingReceipts();
+    const ids = Object.keys(pending);
+    if(!ids.length) return;
+    let succeeded = 0;
+    for(const id of ids){
+      const entry = pending[id];
+      try{
+        const receiptUrl = await uploadReceiptPhoto(id, entry.base64, entry.mime);
+        await updateItem(entry.itemType, id, { receiptUrl });
+        dequeueReceipt(id);
+        succeeded++;
+      } catch(err){
+        console.error("עדיין לא הצלחתי להעלות צילום קבלה ממתין עבור פריט", id, err);
+        // Leave this one in the queue — we'll try again on the next "online" event.
+      }
+    }
+    if(succeeded) toast(succeeded===1 ? "צילום קבלה שהמתין הועלה ✓" : `${succeeded} צילומי קבלה שהמתינו הועלו ✓`);
+  } finally {
+    flushingReceiptQueue = false;
+  }
+}
+window.addEventListener("online", flushPendingReceiptQueue);
+// Also sweep once shortly after launch, in case there are leftovers from a previous offline
+// session and the device is already back online by the time the app opens.
+setTimeout(flushPendingReceiptQueue, 3000);
 function toast(msg){
   const t = document.getElementById("toast");
   t.textContent = msg;
@@ -1033,13 +1098,13 @@ document.getElementById("expenseForm").addEventListener("submit", (ev)=>{
     let receiptUrl = null;
     if(scannedBase64){
       try{
-        const ext = (scannedMime && scannedMime.includes("png")) ? "png" : "jpg";
-        const ref = storage.ref(`receipts/${finalId}.${ext}`);
-        await ref.putString(scannedBase64, "base64", { contentType: scannedMime || "image/jpeg" });
-        receiptUrl = await ref.getDownloadURL();
+        receiptUrl = await uploadReceiptPhoto(finalId, scannedBase64, scannedMime);
       } catch(err){
-        console.error("שגיאה בהעלאת צילום הקבלה", err);
-        toast("ההוצאה נשמרת, אך לא הצלחתי להעלות את צילום הקבלה (יתכן שאין חיבור)");
+        console.error("שגיאה בהעלאת צילום הקבלה — נשמר במכשיר לניסיון חוזר", err);
+        // Never lose the photo just because the upload failed/there's no connection: keep it
+        // on the device and retry automatically once we're back online (see flushPendingReceiptQueue).
+        queueReceiptForUpload("expense", finalId, scannedBase64, scannedMime);
+        toast("אין חיבור כרגע — צילום הקבלה נשמר במכשיר ויועלה אוטומטית כשהחיבור יחזור");
       }
     }
 
